@@ -1,0 +1,1 @@
+"""HexHive server-rendered workspace."""

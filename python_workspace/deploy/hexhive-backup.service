@@ -1,0 +1,11 @@
+[Unit]
+Description=HexHive encrypted change-only SQL backup
+
+[Service]
+Type=oneshot
+User=hexhive
+WorkingDirectory=/opt/hexhive/python_workspace
+EnvironmentFile=/etc/hexhive/workspace.env
+ExecStart=/opt/hexhive/python_workspace/.venv/bin/python -m hexhive backup
+NoNewPrivileges=true
+PrivateTmp=true

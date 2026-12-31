@@ -1,0 +1,8 @@
+[Unit]
+Description=HexHive daily midnight backup (India Standard Time)
+[Timer]
+OnCalendar=*-*-* 00:00:00 Asia/Kolkata
+Persistent=true
+AccuracySec=1s
+[Install]
+WantedBy=timers.target

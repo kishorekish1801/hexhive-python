@@ -1,0 +1,13 @@
+[Unit]
+Description=HexHive workspace
+After=network-online.target
+[Service]
+User=hexhive
+WorkingDirectory=/opt/hexhive/python_workspace
+EnvironmentFile=/etc/hexhive/workspace.env
+ExecStart=/opt/hexhive/python_workspace/.venv/bin/python -m hexhive serve --host 127.0.0.1 --port 8000
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target
