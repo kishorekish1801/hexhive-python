@@ -18,6 +18,18 @@ const CertificateGenerator = () => {
     });
 
     // --- Code Generator & Verifier (compatible with hexhive.neocities.org) ---
+    const [issued, setIssued] = useState(null);
+    const [issueError, setIssueError] = useState('');
+    const [issuing, setIssuing] = useState(false);
+    const issue = async () => {
+        setIssuing(true); setIssueError(''); setIssued(null);
+        try {
+            const data = {certificate_no:formData.certificateId,name:formData.name,reg_no:formData.regNo,college:formData.college,topic:formData.topic,signatory:formData.signatory,start_date:formData.startDate,end_date:formData.endDate,issue_date:formData.issueDate};
+            const result = await window.__HEXHIVE_SHARED__.request('/api/business/certificates',{method:'POST',body:JSON.stringify(data)});
+            setIssued(result);
+        } catch (err) {setIssueError(err.message);}
+        finally {setIssuing(false);}
+    };
     const [masterKey, setMasterKey] = useState('');
     const [showKey, setShowKey] = useState(false);
     const [cryptoInput, setCryptoInput] = useState('');
@@ -49,6 +61,7 @@ const CertificateGenerator = () => {
 
     const handleChange = (e) => {
         const { name, value } = e.target;
+        setIssued(null);
         // Auto-Caps for Name
         if (name === 'name') {
             setFormData({ ...formData, [name]: value.toUpperCase() });
@@ -62,14 +75,14 @@ const CertificateGenerator = () => {
         if (!dateString) return '';
         const date = new Date(dateString);
         const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-        return `${date.getDate().toString().padStart(2, '0')}-${months[date.getMonth()]}-${date.getFullYear()}`;
+        return `${date.getUTCDate().toString().padStart(2, '0')}-${months[date.getUTCMonth()]}-${date.getUTCFullYear()}`;
     };
 
     const formatIssueDate = (dateString) => {
         if (!dateString) return '';
         const date = new Date(dateString);
         const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-        const day = date.getDate();
+        const day = date.getUTCDate();
         const getSuffix = (d) => {
             if (d > 3 && d < 21) return 'th';
             switch (d % 10) {
@@ -79,15 +92,22 @@ const CertificateGenerator = () => {
                 default: return "th";
             }
         };
-        return `${day}${getSuffix(day)} ${months[date.getMonth()]} ${date.getFullYear()}`;
+        return `${day}${getSuffix(day)} ${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
     };
 
     // Data passed to PDF
+    const signed = issued?.certificate?.data;
+    const certified = signed ? {
+        name:signed.name, regNo:signed.reg_no, college:signed.college,
+        certificateId:signed.certificate_no, topic:signed.topic, signatory:signed.signatory,
+        startDate:signed.start_date, endDate:signed.end_date, issueDate:signed.issue_date
+    } : formData;
     const pdfData = {
-        ...formData,
-        startDate: formatDateForPDF(formData.startDate),
-        endDate: formatDateForPDF(formData.endDate),
-        issueDate: formatIssueDate(formData.issueDate)
+        ...certified,
+        verificationCode: issued?.code,
+        startDate: formatDateForPDF(certified.startDate),
+        endDate: formatDateForPDF(certified.endDate),
+        issueDate: formatIssueDate(certified.issueDate)
     };
 
     return (
@@ -109,7 +129,7 @@ const CertificateGenerator = () => {
                     </h2>
 
                     <form onSubmit={(e) => e.preventDefault()} className="space-y-6">
-                        <fieldset className="space-y-6 border-none p-0 m-0">
+                        <fieldset disabled={issuing} className="space-y-6 border-none p-0 m-0">
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
@@ -226,6 +246,9 @@ const CertificateGenerator = () => {
                         </fieldset>
 
                         <div className="pt-4 text-center">
+                            {issueError && <p role="alert" className="text-red-600">{issueError}</p>}
+                            {!issued && <button disabled={issuing} type="button" onClick={issue} className="w-full py-4 rounded-lg bg-primary text-white font-semibold">{issuing?'Issuing…':'Issue signed certificate'}</button>}
+                            {issued && <><p className="text-sm break-all mb-2">Verification code: {issued.code}</p><a href="/verify-certificate" className="text-accent underline">Verify certificate</a>
                             <PDFDownloadLink
                                 document={<CertificatePDF data={pdfData} />}
                                 fileName={`Certificate_${formData.name.replace(/\s+/g, '_')}.pdf`}
@@ -234,7 +257,7 @@ const CertificateGenerator = () => {
                                 {({ loading }) =>
                                     loading ? 'Generating PDF...' : 'Download Certificate'
                                 }
-                            </PDFDownloadLink>
+                            </PDFDownloadLink></>}
                         </div>
                     </form>
                 </div>
@@ -244,7 +267,7 @@ const CertificateGenerator = () => {
                     <div className="px-6 py-4 bg-primary dark:bg-gray-900 border-b border-gray-200/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div>
                             <h2 className="text-xl font-bold font-heading text-white">
-                                Certificate Code Generator &amp; Verifier
+                                Legacy Base62 Code Tool (not proof of authenticity)
                             </h2>
                             <p className="text-xs text-gray-200/80 mt-0.5">
                                 Compatible with your existing Base62 + AES-CTR codes
@@ -317,13 +340,7 @@ const CertificateGenerator = () => {
                                                 >
                                                     {copiedField === 'hash' ? 'Copied!' : 'Copy'}
                                                 </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setFormData((prev) => ({ ...prev, certificateId: cryptoOut.hash }))}
-                                                    className="text-xs font-semibold text-primary dark:text-accent-light hover:underline"
-                                                >
-                                                    Apply to PDF
-                                                </button>
+
                                             </>
                                         )}
                                     </div>

@@ -1,11 +1,12 @@
 import React, { Suspense, lazy } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
 import PrivateRoute from './components/PrivateRoute';
 import ProtectedModuleLoader from './components/ProtectedModuleLoader';
+import WorkspaceLayout from './components/WorkspaceLayout';
 
 // Lazy Load Pages for Performance Optimization
 const Home = lazy(() => import('./pages/Home'));
@@ -13,6 +14,7 @@ const Programs = lazy(() => import('./pages/Programs'));
 const Register = lazy(() => import('./pages/Register'));
 const Login = lazy(() => import('./pages/Login'));
 const Inventory = lazy(() => import('./pages/Inventory'));
+const VerifyCertificate = lazy(() => import('./pages/VerifyCertificate'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const BecomeInstructor = lazy(() => import('./pages/business/BecomeInstructor'));
 const HireFromHexhive = lazy(() => import('./pages/business/HireFromHexhive'));
@@ -103,13 +105,15 @@ const AnimatedPage = ({ children }) => {
 
 function App() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const inWorkspace = ["/workspace","/inventory","/invoice","/certificate"].includes(location.pathname.replace(/\/$/, ""));
 
   return (
     <div className="App flex flex-col min-h-screen">
       <ScrollToTop />
 
       {/* Premium Navbar */}
-      <Navbar />
+      {!inWorkspace && <Navbar />}
 
       {/* Main Content with Page Transitions */}
       <AnimatePresence mode="wait">
@@ -148,14 +152,16 @@ function App() {
                 </AnimatedPage>
               }
             />
+            <Route path="/verify-certificate" element={<VerifyCertificate/>}/>
+            <Route path="/workspace" element={<PrivateRoute><WorkspaceLayout><ProtectedModuleLoader moduleName="business" label="Business inventory" componentProps={{requestedSection:new URLSearchParams(location.search).get("section"),onNavigate:section=>navigate("/workspace?section="+section)}}/></WorkspaceLayout></PrivateRoute>}/>
             {/* PROTECTED ROUTES (JS modules served by backend only when admin is logged in) */}
             <Route
               path="/certificate"
               element={
                 <PrivateRoute>
-                  <AnimatedPage>
+                  <WorkspaceLayout>
                     <ProtectedModuleLoader moduleName="certificate" label="Certificate Generator" />
-                  </AnimatedPage>
+                  </WorkspaceLayout>
                 </PrivateRoute>
               }
             />
@@ -163,9 +169,9 @@ function App() {
               path="/invoice"
               element={
                 <PrivateRoute>
-                  <AnimatedPage>
+                  <WorkspaceLayout>
                     <ProtectedModuleLoader moduleName="invoice" label="Invoice Generator" />
-                  </AnimatedPage>
+                  </WorkspaceLayout>
                 </PrivateRoute>
               }
             />
@@ -173,9 +179,9 @@ function App() {
               path="/inventory"
               element={
                 <PrivateRoute>
-                  <AnimatedPage>
+                  <WorkspaceLayout>
                     <Inventory />
-                  </AnimatedPage>
+                  </WorkspaceLayout>
                 </PrivateRoute>
               }
             />
@@ -234,7 +240,7 @@ function App() {
       </AnimatePresence>
 
       {/* Footer */}
-      <Footer />
+      {!inWorkspace && <Footer />}
     </div>
   );
 }

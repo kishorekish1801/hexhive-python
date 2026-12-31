@@ -76,6 +76,7 @@ const sharedExternalsPlugin = {
 const targets = [
   { name: 'certificate', entry: 'src/pages/CertificateGenerator.jsx' },
   { name: 'invoice', entry: 'src/pages/InvoiceGenerator.jsx' },
+  { name: 'business', entry: 'src/pages/BusinessWorkspace.jsx' },
 ];
 
 for (const target of targets) {

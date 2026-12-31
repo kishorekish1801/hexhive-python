@@ -39,11 +39,13 @@ from .security import (
 )
 from .supabase_client import check_connection as check_supabase_connection
 from .supabase_client import is_supabase_configured
+from .business_api import init_local, make_router
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
+    init_local()
     yield
 
 
@@ -165,6 +167,9 @@ def get_current_user(
     return dict(user)
 
 
+app.include_router(make_router(get_current_user))
+
+
 def compute_stock_status(quantity: int, min_stock: int) -> str:
     if quantity <= 0:
         return "out_of_stock"
@@ -278,15 +283,17 @@ def supabase_status(_: dict = Depends(get_current_user)):
 # ---------- Protected Admin JS Modules ----------
 
 PROTECTED_MODULES_DIR = BASE_DIR / "protected_modules"
-ALLOWED_PROTECTED_MODULES = {"certificate", "invoice"}
+ALLOWED_PROTECTED_MODULES = {"certificate", "invoice", "business"}
 
 
 @app.get("/api/admin/modules/{module_name}.js")
 def get_protected_module(
     module_name: str,
-    _: dict = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
-    """Serve admin-only Certificate and Invoice JS modules only to authenticated admins."""
+    """Serve protected React modules only to authenticated admins."""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required.")
     if module_name not in ALLOWED_PROTECTED_MODULES:
         raise HTTPException(status_code=404, detail="Module not found.")
 

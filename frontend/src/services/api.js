@@ -25,7 +25,7 @@ export function resolveMediaUrl(path) {
   return `${API_BASE}${path}`;
 }
 
-async function request(path, options = {}) {
+export async function request(path, options = {}) {
   const token = getAuthToken();
   const isFormData = options.body instanceof FormData;
 

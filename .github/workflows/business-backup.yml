@@ -1,0 +1,25 @@
+name: HexHive business backup
+on:
+  schedule:
+    - cron: '30 18 * * *' # Target 00:00 Asia/Kolkata
+  workflow_dispatch:
+permissions: {}
+jobs:
+  backup:
+    if: github.repository == 'shankarx831/Hexhive'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check change-only backup
+        env:
+          BACKUP_ENDPOINT: ${{ secrets.BUSINESS_BACKUP_ENDPOINT }}
+          BACKUP_JOB_TOKEN: ${{ secrets.BUSINESS_BACKUP_JOB_TOKEN }}
+        run: |
+          set -eu
+          if [ -z "$BACKUP_ENDPOINT" ] || [ -z "$BACKUP_JOB_TOKEN" ]; then
+            echo "Backup not configured; no request sent."
+            exit 1
+          fi
+          case "$BACKUP_ENDPOINT" in https://*/api/internal/business-backup) ;; *) echo "Invalid backup endpoint"; exit 1;; esac
+          curl --fail --silent --show-error --connect-timeout 30 --max-time 240 --retry 1 --retry-delay 5 \
+            -X POST -H "X-Backup-Token: $BACKUP_JOB_TOKEN" "$BACKUP_ENDPOINT" -o /dev/null

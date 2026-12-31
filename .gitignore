@@ -42,3 +42,13 @@ backend/uploads/*
 !backend/uploads/.gitkeep
 
 
+
+# Python and local QA outputs
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+frontend/node_modules/
+backend/protected_modules/business.js
+
+*.db.backup.lock
+.venv/

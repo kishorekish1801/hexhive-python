@@ -22,6 +22,7 @@
     "@prerenderer/renderer-puppeteer": "^1.2.4",
     "@vitejs/plugin-react": "^5.1.2",
     "autoprefixer": "^10.4.17",
+    "ajv": "^8.17.1",
     "eslint": "^9.39.2",
     "eslint-plugin-react": "^7.37.5",
     "gh-pages": "^6.3.0",

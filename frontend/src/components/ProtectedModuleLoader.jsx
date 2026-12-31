@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import * as jsxRuntime from 'react/jsx-runtime';
 import * as ReactPDF from '@react-pdf/renderer';
 import * as LucideReact from 'lucide-react';
-import { getAuthToken } from '../services/api';
+import { getAuthToken, request } from '../services/api';
 
 const moduleCache = new Map();
 
@@ -21,6 +21,7 @@ function ensureSharedRuntime() {
     ReactPDF,
     LucideReact,
     getAuthToken,
+    request,
   };
 }
 
@@ -73,7 +74,7 @@ async function fetchProtectedModule(moduleName) {
   }
 }
 
-const ProtectedModuleLoader = ({ moduleName, label }) => {
+const ProtectedModuleLoader = ({ moduleName, label, componentProps = {} }) => {
   const [Component, setComponent] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -133,7 +134,7 @@ const ProtectedModuleLoader = ({ moduleName, label }) => {
     );
   }
 
-  return Component ? <Component /> : null;
+  return Component ? <Component {...componentProps} /> : null;
 };
 
 export default ProtectedModuleLoader;

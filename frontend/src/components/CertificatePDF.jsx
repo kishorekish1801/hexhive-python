@@ -218,6 +218,7 @@ const CertificatePDF = ({ data }) => {
         {/* DATE & ID */}
         <Text style={styles.dateText}>Date : {data.issueDate}</Text>
         <Text style={styles.certIdText}>Certificate ID : {data.certificateId}</Text>
+        {data.verificationCode && <Text style={{position:"absolute",left:50,bottom:165,fontSize:7,maxWidth:490}}>Verify at hexhivesolutions.com/verify-certificate: {data.verificationCode}</Text>}
 
         {/* SIGNATURE */}
         <View style={styles.footerSection}>

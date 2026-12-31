@@ -155,3 +155,11 @@ Covers auth & JWT validation, protected JS module gating, product CRUD + image u
    - Set `VITE_API_URL` to your Render backend URL.
 
 *(Note: Render Free has an ephemeral filesystem — use Supabase/external Postgres + Storage for persistent data across restarts.)*
+
+## Business inventory (new workspace)
+
+The protected `/workspace` module adds retail inventory, paid invoices and quotations,
+supplier purchases, stock history, SQL-backed certificate signing and change-aware
+Google Drive backups alongside the existing lab inventory and invoice tools.
+See [business inventory setup and staging gates](docs/business-inventory.md).
+No Next.js server is required; use this repository's existing Python backend.

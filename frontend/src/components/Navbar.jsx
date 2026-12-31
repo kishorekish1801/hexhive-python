@@ -42,7 +42,7 @@ const Navbar = () => {
       ]
     },
     ...(user ? [
-      { name: 'Inventory', path: '/inventory' },
+      { name: 'Workspace', path: '/workspace' },
       { name: 'Certificate', path: '/certificate' },
       { name: 'Invoice', path: '/invoice' }
     ] : []),
