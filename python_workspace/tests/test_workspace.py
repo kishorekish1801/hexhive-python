@@ -46,6 +46,17 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual(self.client.get("/workspace/modules/unknown.js").status_code,404)
         r=self.client.post("/workspace/logout",data={"csrf":self.csrf},headers={"Origin":"http://testserver"})
         self.assertEqual(r.status_code,303);self.assertEqual(self.client.get("/workspace/modules/billing.js").status_code,401)
+    def test_native_form_origin_policy(self):
+        login=self.client.get("/workspace/login")
+        self.assertEqual(login.headers["referrer-policy"],"same-origin")
+        csrf=re.search(r'name="csrf" value="([^"]+)"',login.text)[1]
+        data={"username":"tester","password":"isolated-only-password","csrf":csrf}
+        for headers in ({},{"Origin":"null"},{"Origin":"https://untrusted.example"}):
+            self.assertEqual(self.client.post("/workspace/login",data=data,headers=headers).status_code,403)
+        self.assertEqual(self.client.post("/workspace/login",data={**data,"csrf":"bad"},headers={"Origin":"http://testserver"}).status_code,403)
+        self.assertEqual(self.client.post("/workspace/login",data=data,headers={"Origin":"http://testserver"}).status_code,303)
+        self.assertEqual(self.client.get("/workspace/dashboard").headers["referrer-policy"],"same-origin")
+        self.assertEqual(self.client.get("/verify/not-found/invalid").headers["referrer-policy"],"no-referrer")
     def test_csrf_and_origin(self):
         self.login()
         self.assertEqual(self.client.post("/workspace/settings",data={"csrf":self.csrf}).status_code,403)

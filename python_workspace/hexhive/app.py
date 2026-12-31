@@ -45,7 +45,11 @@ def create_app(env=None):
         response=await call_next(request)
         response.headers["Cache-Control"]="private, no-store" if not request.url.path.startswith("/workspace/static/") else "public, max-age=3600"
         response.headers["X-Content-Type-Options"]="nosniff"
-        response.headers["Referrer-Policy"]="no-referrer"
+        # Native same-origin form POSTs must retain their Origin header. Keep
+        # referrers off external sites, and suppress them entirely on public
+        # certificate verification URLs (which may contain signed tokens).
+        workspace_path=request.url.path=="/workspace" or request.url.path.startswith("/workspace/")
+        response.headers["Referrer-Policy"]="same-origin" if workspace_path else "no-referrer"
         response.headers["X-Frame-Options"]="DENY"
         response.headers["Content-Security-Policy"]="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
         if secure: response.headers["Strict-Transport-Security"]="max-age=31536000"
